@@ -1,0 +1,288 @@
+<p align="center"><img src="docs/banner.png" alt="voice-exporter" width="100%"></p>
+
+<p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Grafana-dashboard-F46800?logo=grafana&logoColor=white" alt="Grafana">
+  <img src="https://img.shields.io/badge/Prometheus-exporter-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
+  <img src="https://img.shields.io/badge/TeamSpeak-6-2580C3?logo=teamspeak&logoColor=white" alt="TeamSpeak 6">
+  <img src="https://img.shields.io/badge/Mumble-ready-4b5563?logo=mumble&logoColor=white" alt="Mumble">
+  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Podman-ready-892CA0?logo=podman&logoColor=white" alt="Podman">
+  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT">
+</p>
+
+<a id="contents"></a>
+
+## 📖 Contents · Содержание
+
+| 🇬🇧 English | 🇷🇺 Русский |
+| --- | --- |
+| [🎧 voice-exporter](#english) | [🎧 voice-exporter](#russian) |
+| [✨ What it shows](#en-what-it-shows) | [✨ Что показывает](#ru-what-it-shows) |
+| [👀 Try the demo](#en-demo) | [👀 Посмотреть демо](#ru-demo) |
+| [📦 What you need](#en-what-you-need) | [📦 Что нужно](#ru-what-you-need) |
+| [🚀 1. Start the exporter](#en-exporter) | [🚀 1. Запустить экспортер](#ru-exporter) |
+| [🔥 2. Add it to Prometheus](#en-prometheus) | [🔥 2. Добавить в Prometheus](#ru-prometheus) |
+| [📊 3. Import the dashboard](#en-dashboard) | [📊 3. Импортировать дашборд](#ru-dashboard) |
+| [🔒 Safety](#en-safety) | [🔒 Безопасность](#ru-safety) |
+| [❓ Problems](#en-problems) | [❓ Если что-то не так](#ru-problems) |
+| [📄 License](#en-license) | [📄 Лицензия](#ru-license) |
+
+<a id="english"></a>
+
+# 🎧 grafana-dashboards-voice-exporter
+
+Who sits in voice every evening, who comes by for five minutes, and when is your server empty? This Grafana dashboard shows it for **TeamSpeak 6** and **Mumble**.
+
+There are two parts: a small exporter that reads the logs of your servers, and a ready dashboard in English and Russian. Nothing is installed into TeamSpeak or Mumble, and no query passwords are needed.
+
+<p align="center"><img src="docs/dashboard-en.png" alt="Voice servers dashboard" width="100%"></p>
+
+<details>
+<summary>📊 More: top users, length of sessions, table of users</summary>
+<p align="center"><img src="docs/dashboard-users-en.png" alt="Users on the dashboard" width="100%"></p>
+</details>
+
+> The names on the pictures are invented, it is the [demo](#en-demo) from this repo.
+
+<a id="en-what-it-shows"></a>
+## ✨ What it shows
+
+- 🟢 who is online now, on all servers at once
+- 📅 who was in voice and when, as a timeline
+- ⏱️ time in voice, number of sessions and average session for every user
+- 📈 busy hours, and how long people usually stay
+- 💾 the history stays even when TeamSpeak or Mumble deletes old logs
+
+<a id="en-demo"></a>
+## 👀 Try the demo
+
+Grafana with a week of invented data. You need only Docker:
+
+```sh
+git clone https://github.com/play4cake/grafana-dashboards-voice-exporter.git
+cd grafana-dashboards-voice-exporter
+docker compose -f demo/compose.yaml up -d --build
+```
+
+Open <http://localhost:3000>. Is the port busy? Put `DEMO_PORT=3001` before the command. Remove everything: `docker compose -f demo/compose.yaml down -v`.
+
+<a id="en-what-you-need"></a>
+## 📦 What you need
+
+- Prometheus and Grafana that already work
+- Docker or Podman on the host with the voice servers, or just Python 3.9+
+- the TeamSpeak log folder (files `tsserver_*.log`), or the Mumble folder with `mumble-server.sqlite`, or both
+
+<a id="en-exporter"></a>
+## 🚀 1. Start the exporter
+
+```sh
+cp .env.example .env
+nano .env                          # paths to your servers
+docker compose up -d --build
+curl -s http://127.0.0.1:9883/metrics | grep voip_up
+```
+
+`voip_up 1` means the logs are readable.
+
+Only TeamSpeak or only Mumble? Remove the other one from `compose.yaml`: one line in `command` and one in `volumes`. Two servers of the same kind? Add its folder to `volumes` and one more line to `command` with another name: `--ts=games=/ts-games`.
+
+<details>
+<summary>🦭 Podman</summary>
+
+The steps are at the top of [voice-exporter.container](deploy/quadlet/voice-exporter.container).
+</details>
+
+<details>
+<summary>🐍 Without containers</summary>
+
+One file, no packages to install:
+
+```sh
+python3 voice-exporter.py --listen 127.0.0.1 --state ./state.json --ts teamspeak=/opt/teamspeak/logs
+```
+</details>
+
+<a id="en-prometheus"></a>
+## 🔥 2. Add it to Prometheus
+
+Copy the job from [scrape.yml](deploy/prometheus/scrape.yml) to `prometheus.yml` and reload Prometheus.
+
+Is Prometheus in Docker? Then `127.0.0.1` is the Prometheus container itself. Connect the exporter to its network and use `voice-exporter:9883` as the target. Put this in `compose.override.yaml`, with the name of your network instead of `monitoring`:
+
+```yaml
+services:
+  voice-exporter:
+    networks: [monitoring]
+networks:
+  monitoring:
+    external: true
+```
+
+Ready alerts are in [alerts.yml](deploy/prometheus/alerts.yml).
+
+<a id="en-dashboard"></a>
+## 📊 3. Import the dashboard
+
+Grafana → **Dashboards** → **New** → **Import** → upload [voice-exporter-en.json](dashboards/voice-exporter-en.json). Then choose your Prometheus and a server at the top.
+
+<a id="en-safety"></a>
+## 🔒 Safety
+
+- **The metrics have nicknames and the time when people are online.** The port is open only on `127.0.0.1`. Don't open it to the internet, and think twice before you make the dashboard public.
+- The exporter only reads: the folders are mounted read-only, and it opens the Mumble database in read-only mode.
+- The container is root inside, because these logs are closed for other users. Its only right is to read files (`DAC_READ_SEARCH`). This right is strong: somebody who breaks into the container could read other files of the host too.
+- **Stricter, without root:** if you have one voice server, put the owner of its logs in `user:` (`9987:9987` for the TeamSpeak image, `10000:10000` for Mumble) and delete the `cap_add` line.
+- IP addresses, messages and passwords don't get into the metrics.
+
+<a id="en-problems"></a>
+## ❓ Problems
+
+- 🚫 **`voip_up 0`.** Wrong path, empty folder or no access. The reason is in `docker logs voice-exporter`.
+- 📭 **The dashboard is empty.** Look at **Status → Target health** in Prometheus: the target must be `UP`.
+- 🕰️ **The timeline is short.** It starts when Prometheus starts to collect the metrics. The totals count everything that is still in the logs.
+- 👥 **`Nick [5]`.** Two users have the same nickname, so the exporter adds the id.
+- 👤 **Somebody is online forever.** The voice server crashed and did not write the disconnect. It goes away after the next start of the server, but this time stays in the totals.
+
+Tested with TeamSpeak 6, Mumble 1.5, Prometheus 3.17 and Grafana 13.2. TeamSpeak 3 was not tested.
+
+Found a bug? Open an [issue](https://github.com/play4cake/grafana-dashboards-voice-exporter/issues), but remove nicknames and IP addresses from the logs.
+
+<a id="en-license"></a>
+## 📄 License
+
+[MIT](LICENSE). Not affiliated with TeamSpeak, Mumble or Grafana Labs.
+
+<p align="right"><a href="#contents">⬆️ Contents</a></p>
+
+---
+
+<a id="russian"></a>
+
+# 🎧 grafana-dashboards-voice-exporter
+
+Кто сидит в голосе каждый вечер, кто заходит на пять минут и когда на сервере пусто? Этот дашборд Grafana показывает это для **TeamSpeak 6** и **Mumble**.
+
+Здесь две части: небольшой экспортер, который читает логи ваших серверов, и готовый дашборд на русском и английском. В TeamSpeak и Mumble ничего ставить не надо, пароли от query тоже не нужны.
+
+<p align="center"><img src="docs/dashboard-ru.png" alt="Дашборд голосовых серверов" width="100%"></p>
+
+<details>
+<summary>📊 Ещё: кто больше сидит, длительность сессий, таблица пользователей</summary>
+<p align="center"><img src="docs/dashboard-users-ru.png" alt="Пользователи на дашборде" width="100%"></p>
+</details>
+
+> Имена на картинках выдуманы, это [демо](#ru-demo) из этого репозитория.
+
+<a id="ru-what-it-shows"></a>
+## ✨ Что показывает
+
+- 🟢 кто сейчас онлайн, сразу по всем серверам
+- 📅 кто и когда был в голосе, на шкале времени
+- ⏱️ время в голосе, число сессий и среднюю сессию каждого пользователя
+- 📈 в какие часы людно и сколько обычно сидят
+- 💾 история остаётся, даже когда TeamSpeak или Mumble удаляет старые логи
+
+<a id="ru-demo"></a>
+## 👀 Посмотреть демо
+
+Grafana с неделей выдуманных данных. Нужен только Docker:
+
+```sh
+git clone https://github.com/play4cake/grafana-dashboards-voice-exporter.git
+cd grafana-dashboards-voice-exporter
+docker compose -f demo/compose.yaml up -d --build
+```
+
+Откройте <http://localhost:3000>, русский дашборд лежит в разделе **Dashboards**. Порт занят? Поставьте перед командой `DEMO_PORT=3001`. Удалить всё: `docker compose -f demo/compose.yaml down -v`.
+
+<a id="ru-what-you-need"></a>
+## 📦 Что нужно
+
+- уже работающие Prometheus и Grafana
+- Docker или Podman на хосте с голосовыми серверами, или просто Python 3.9+
+- папка логов TeamSpeak (файлы `tsserver_*.log`) или папка Mumble с `mumble-server.sqlite`, можно обе
+
+<a id="ru-exporter"></a>
+## 🚀 1. Запустить экспортер
+
+```sh
+cp .env.example .env
+nano .env                          # пути к вашим серверам
+docker compose up -d --build
+curl -s http://127.0.0.1:9883/metrics | grep voip_up
+```
+
+`voip_up 1` значит, что логи читаются.
+
+Только TeamSpeak или только Mumble? Уберите второй из `compose.yaml`: одну строку в `command` и одну в `volumes`. Два сервера одного вида? Добавьте его папку в `volumes` и ещё одну строку в `command` с другим именем: `--ts=games=/ts-games`.
+
+<details>
+<summary>🦭 Podman</summary>
+
+Шаги описаны в начале файла [voice-exporter.container](deploy/quadlet/voice-exporter.container).
+</details>
+
+<details>
+<summary>🐍 Без контейнеров</summary>
+
+Один файл, пакеты ставить не нужно:
+
+```sh
+python3 voice-exporter.py --listen 127.0.0.1 --state ./state.json --ts teamspeak=/opt/teamspeak/logs
+```
+</details>
+
+<a id="ru-prometheus"></a>
+## 🔥 2. Добавить в Prometheus
+
+Скопируйте задание из [scrape.yml](deploy/prometheus/scrape.yml) в `prometheus.yml` и перечитайте конфиг Prometheus.
+
+Prometheus в Docker? Тогда `127.0.0.1` для него — это он сам. Подключите экспортер к его сети и укажите цель `voice-exporter:9883`. Для этого создайте `compose.override.yaml` и впишите имя своей сети вместо `monitoring`:
+
+```yaml
+services:
+  voice-exporter:
+    networks: [monitoring]
+networks:
+  monitoring:
+    external: true
+```
+
+Готовые алерты лежат в [alerts.yml](deploy/prometheus/alerts.yml).
+
+<a id="ru-dashboard"></a>
+## 📊 3. Импортировать дашборд
+
+Grafana → **Dashboards** → **New** → **Import** → загрузите [voice-exporter-ru.json](dashboards/voice-exporter-ru.json). Потом выберите вверху свой Prometheus и сервер.
+
+<a id="ru-safety"></a>
+## 🔒 Безопасность
+
+- **В метриках есть ники и время, когда люди онлайн.** Порт открыт только на `127.0.0.1`. Не открывайте его в интернет и хорошо подумайте, прежде чем делать дашборд публичным.
+- Экспортер только читает: папки подключены без права записи, база Mumble открывается в режиме чтения.
+- Внутри контейнера root, потому что эти логи закрыты для других пользователей. Из прав у него только чтение файлов (`DAC_READ_SEARCH`). Это сильное право: тот, кто взломает контейнер, сможет прочитать и другие файлы хоста.
+- **Строже, без root:** если голосовой сервер один, укажите в `user:` владельца его логов (`9987:9987` для образа TeamSpeak, `10000:10000` для Mumble) и удалите строку `cap_add`.
+- IP-адреса, сообщения и пароли в метрики не попадают.
+
+<a id="ru-problems"></a>
+## ❓ Если что-то не так
+
+- 🚫 **`voip_up 0`.** Неверный путь, пустая папка или нет доступа. Причина видна в `docker logs voice-exporter`.
+- 📭 **Дашборд пустой.** Откройте в Prometheus **Status → Target health**: цель должна быть `UP`.
+- 🕰️ **Шкала времени короткая.** Она начинается с момента, когда Prometheus стал собирать метрики. Итоги считаются по всему, что ещё осталось в логах.
+- 👥 **`Ник [5]`.** У двух пользователей одинаковый ник, поэтому экспортер добавляет номер.
+- 👤 **Кто-то онлайн вечно.** Голосовой сервер упал и не записал выход. Это пройдёт после следующего запуска сервера, но в итогах это время останется.
+
+Проверено с TeamSpeak 6, Mumble 1.5, Prometheus 3.17 и Grafana 13.2. С TeamSpeak 3 не проверялось.
+
+Нашли ошибку? Создайте [issue](https://github.com/play4cake/grafana-dashboards-voice-exporter/issues), но уберите из логов ники и IP-адреса.
+
+<a id="ru-license"></a>
+## 📄 Лицензия
+
+[MIT](LICENSE). Проект не связан с TeamSpeak, Mumble и Grafana Labs.
+
+<p align="right"><a href="#contents">⬆️ Содержание</a></p>

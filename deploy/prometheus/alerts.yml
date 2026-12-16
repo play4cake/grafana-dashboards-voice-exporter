@@ -1,0 +1,16 @@
+# Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+groups:
+  - name: voice-exporter
+    rules:
+      - alert: VoiceExporterDown
+        expr: up{job="voice-exporter"} == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "voice-exporter on {{ $labels.instance }} does not answer"
+      - alert: VoiceLogsNotReadable
+        expr: voip_up == 0
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "voice-exporter can't read the logs of {{ $labels.server }}"
