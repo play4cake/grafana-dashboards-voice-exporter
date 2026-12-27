@@ -90,9 +90,64 @@ curl -s http://127.0.0.1:9883/metrics | grep voip_up
 Only TeamSpeak or only Mumble? Remove the other one from `compose.yaml`: one line in `command` and one in `volumes`. Two servers of the same kind? Add its folder to `volumes` and one more line to `command` with another name: `--ts=games=/ts-games`.
 
 <details>
-<summary>🦭 Podman</summary>
+<summary>🦭 Podman (Quadlet)</summary>
 
 The steps are at the top of [voice-exporter.container](deploy/quadlet/voice-exporter.container).
+</details>
+
+<details>
+<summary>🦭 Podman compose</summary>
+
+The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first. The image is built by `podman build`, so the build does not depend on the provider:
+
+```sh
+systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+cp .env.example .env
+nano .env
+podman build -t voice-exporter .
+podman compose up -d
+```
+
+On a host with SELinux (Fedora, RHEL, Rocky) add `security_opt: ["label=disable"]` to the service in `compose.override.yaml`, or the exporter can't read the folders of the voice servers.
+</details>
+
+<details>
+<summary>🐳 Docker without compose</summary>
+
+```sh
+docker build -t voice-exporter .
+docker volume create voice-exporter-state
+docker run -d --name voice-exporter --restart unless-stopped \
+  --user 0:0 --read-only --cap-drop ALL --cap-add DAC_READ_SEARCH --security-opt no-new-privileges \
+  -v /opt/teamspeak/logs:/ts-logs:ro -v /opt/mumble:/mumble:ro -v voice-exporter-state:/state \
+  -p 127.0.0.1:9883:9883 \
+  --health-cmd "wget -qO- http://127.0.0.1:9883/metrics | grep -q '^voip_up{.*} 1'" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 30s \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  voice-exporter --ts=teamspeak=/ts-logs --mumble=mumble=/mumble/mumble-server.sqlite
+docker inspect -f '{{.State.Health.Status}}' voice-exporter      # healthy
+```
+
+Only TeamSpeak or only Mumble? Drop the other `-v` and its `--ts` / `--mumble` argument.
+</details>
+
+<details>
+<summary>🦭 Podman without Quadlet</summary>
+
+```sh
+podman build -t localhost/voice-exporter .
+podman run -d --name voice-exporter --restart unless-stopped \
+  --user 0:0 --read-only --cap-drop ALL --cap-add DAC_READ_SEARCH --security-opt no-new-privileges \
+  --security-opt label=disable \
+  -v /opt/teamspeak/logs:/ts-logs:ro -v /opt/mumble:/mumble:ro -v voice-exporter-state:/state \
+  -p 127.0.0.1:9883:9883 \
+  --health-cmd "wget -qO- http://127.0.0.1:9883/metrics | grep -q '^voip_up{.*} 1'" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 30s \
+  localhost/voice-exporter --ts=teamspeak=/ts-logs --mumble=mumble=/mumble/mumble-server.sqlite
+podman healthcheck run voice-exporter && echo healthy
+```
+
+`--restart` does not survive a reboot of the host by itself: use Quadlet for that, or enable `podman-restart.service`.
 </details>
 
 <details>
@@ -220,9 +275,64 @@ curl -s http://127.0.0.1:9883/metrics | grep voip_up
 Только TeamSpeak или только Mumble? Уберите второй из `compose.yaml`: одну строку в `command` и одну в `volumes`. Два сервера одного вида? Добавьте его папку в `volumes` и ещё одну строку в `command` с другим именем: `--ts=games=/ts-games`.
 
 <details>
-<summary>🦭 Podman</summary>
+<summary>🦭 Podman (Quadlet)</summary>
 
 Шаги описаны в начале файла [voice-exporter.container](deploy/quadlet/voice-exporter.container).
+</details>
+
+<details>
+<summary>🦭 Podman compose</summary>
+
+Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose — какой установлен. Для docker-compose сначала включите сокет Podman. Образ собирает `podman build`, поэтому сборка не зависит от провайдера:
+
+```sh
+systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+cp .env.example .env
+nano .env
+podman build -t voice-exporter .
+podman compose up -d
+```
+
+На хосте с SELinux (Fedora, RHEL, Rocky) добавьте сервису `security_opt: ["label=disable"]` в `compose.override.yaml`, иначе экспортер не прочитает папки голосовых серверов.
+</details>
+
+<details>
+<summary>🐳 Docker без compose</summary>
+
+```sh
+docker build -t voice-exporter .
+docker volume create voice-exporter-state
+docker run -d --name voice-exporter --restart unless-stopped \
+  --user 0:0 --read-only --cap-drop ALL --cap-add DAC_READ_SEARCH --security-opt no-new-privileges \
+  -v /opt/teamspeak/logs:/ts-logs:ro -v /opt/mumble:/mumble:ro -v voice-exporter-state:/state \
+  -p 127.0.0.1:9883:9883 \
+  --health-cmd "wget -qO- http://127.0.0.1:9883/metrics | grep -q '^voip_up{.*} 1'" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 30s \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  voice-exporter --ts=teamspeak=/ts-logs --mumble=mumble=/mumble/mumble-server.sqlite
+docker inspect -f '{{.State.Health.Status}}' voice-exporter      # healthy
+```
+
+Только TeamSpeak или только Mumble? Уберите лишний `-v` и его аргумент `--ts` / `--mumble`.
+</details>
+
+<details>
+<summary>🦭 Podman без Quadlet</summary>
+
+```sh
+podman build -t localhost/voice-exporter .
+podman run -d --name voice-exporter --restart unless-stopped \
+  --user 0:0 --read-only --cap-drop ALL --cap-add DAC_READ_SEARCH --security-opt no-new-privileges \
+  --security-opt label=disable \
+  -v /opt/teamspeak/logs:/ts-logs:ro -v /opt/mumble:/mumble:ro -v voice-exporter-state:/state \
+  -p 127.0.0.1:9883:9883 \
+  --health-cmd "wget -qO- http://127.0.0.1:9883/metrics | grep -q '^voip_up{.*} 1'" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 30s \
+  localhost/voice-exporter --ts=teamspeak=/ts-logs --mumble=mumble=/mumble/mumble-server.sqlite
+podman healthcheck run voice-exporter && echo healthy
+```
+
+Сам по себе `--restart` перезагрузку хоста не переживает: для этого есть Quadlet или служба `podman-restart.service`.
 </details>
 
 <details>
