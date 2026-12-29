@@ -3,13 +3,14 @@
 <p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Grafana-dashboard-F46800?logo=grafana&logoColor=white" alt="Grafana">
-  <img src="https://img.shields.io/badge/Prometheus-exporter-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
-  <img src="https://img.shields.io/badge/TeamSpeak-6-2580C3?logo=teamspeak&logoColor=white" alt="TeamSpeak 6">
-  <img src="https://img.shields.io/badge/Mumble-ready-4b5563?logo=mumble&logoColor=white" alt="Mumble">
-  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Podman-ready-892CA0?logo=podman&logoColor=white" alt="Podman">
-  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT">
+  <a href="https://github.com/play4cake/grafana-dashboards-voice-exporter/releases"><img src="https://img.shields.io/github/v/tag/play4cake/grafana-dashboards-voice-exporter?label=release&amp;style=flat-square&amp;color=7cc4ff&amp;labelColor=231b4a" alt="Release"></a>
+  <a href="https://github.com/play4cake/grafana-dashboards-voice-exporter/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/grafana-dashboards-voice-exporter/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=231b4a" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/grafana-dashboards-voice-exporter?style=flat-square&amp;color=a99be0&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <img src="docs/badges/grafana.svg" alt="Grafana dashboard">
+  <img src="docs/badges/prometheus.svg" alt="Prometheus exporter">
+  <img src="docs/badges/voice.svg" alt="TeamSpeak 6 and Mumble">
+  <img src="docs/badges/container-image.svg" alt="Docker and Podman">
+  <img src="docs/badges/python.svg" alt="Python 3.9+, standard library only">
 </p>
 
 <a id="contents"></a>
@@ -44,6 +45,12 @@ There are two parts: a small exporter that reads the logs of your servers, and a
 <p align="center"><img src="docs/dashboard-users-en.png" alt="Users on the dashboard" width="100%"></p>
 </details>
 
+<details>
+<summary>🎙️ The same dashboard for a Mumble server, and activity by hour</summary>
+<p align="center"><img src="docs/dashboard-mumble-en.png" alt="Dashboard with a Mumble server chosen: totals, users online, who was in voice" width="100%"></p>
+<p align="center"><img src="docs/dashboard-activity-en.png" alt="Activity by hour: connects and person-hours" width="100%"></p>
+</details>
+
 > The names on the pictures are invented, it is the [demo](#en-demo) from this repo.
 
 <a id="en-what-it-shows"></a>
@@ -54,6 +61,13 @@ There are two parts: a small exporter that reads the logs of your servers, and a
 - ⏱️ time in voice, number of sessions and average session for every user
 - 📈 busy hours, and how long people usually stay
 - 💾 the history stays even when TeamSpeak or Mumble deletes old logs
+
+<p align="center"><img src="docs/how-it-works.png" alt="How it works: TeamSpeak and Mumble logs, the exporter, the state file, Prometheus, the Grafana dashboard, alert rules" width="100%"></p>
+
+<details>
+<summary>⏱️ How log lines become sessions</summary>
+<p align="center"><img src="docs/sessions-from-logs.png" alt="Log lines of TeamSpeak and Mumble, the sessions made from them, four edge cases, the metrics" width="100%"></p>
+</details>
 
 <a id="en-demo"></a>
 ## 👀 Try the demo
@@ -86,6 +100,8 @@ curl -s http://127.0.0.1:9883/metrics | grep voip_up
 ```
 
 `voip_up 1` means the logs are readable.
+
+<p align="center"><img src="docs/terminal-exporter.svg" alt="Animated terminal: start with docker compose, the log of the exporter, metrics of both servers and of one user, healthy" width="90%"><br><sub>Example data from the demo. A still frame: <a href="docs/terminal-exporter.png">terminal-exporter.png</a></sub></p>
 
 Only TeamSpeak or only Mumble? Remove the other one from `compose.yaml`: one line in `command` and one in `volumes`. Two servers of the same kind? Add its folder to `volumes` and one more line to `command` with another name: `--ts=games=/ts-games`.
 
@@ -229,6 +245,12 @@ Found a bug? Open an [issue](https://github.com/play4cake/grafana-dashboards-voi
 <p align="center"><img src="docs/dashboard-users-ru.png" alt="Пользователи на дашборде" width="100%"></p>
 </details>
 
+<details>
+<summary>🎙️ Тот же дашборд для сервера Mumble и активность по часам</summary>
+<p align="center"><img src="docs/dashboard-mumble-ru.png" alt="Дашборд, выбран сервер Mumble: итоги, онлайн, кто был в голосе" width="100%"></p>
+<p align="center"><img src="docs/dashboard-activity-ru.png" alt="Активность по часам: подключения и человеко-часы" width="100%"></p>
+</details>
+
 > Имена на картинках выдуманы, это [демо](#ru-demo) из этого репозитория.
 
 <a id="ru-what-it-shows"></a>
@@ -239,6 +261,13 @@ Found a bug? Open an [issue](https://github.com/play4cake/grafana-dashboards-voi
 - ⏱️ время в голосе, число сессий и среднюю сессию каждого пользователя
 - 📈 в какие часы людно и сколько обычно сидят
 - 💾 история остаётся, даже когда TeamSpeak или Mumble удаляет старые логи
+
+<p align="center"><img src="docs/how-it-works.png" alt="Как работает: логи TeamSpeak и Mumble, экспортер, файл состояния, Prometheus, дашборд Grafana, правила алертов" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
+
+<details>
+<summary>⏱️ Как строки лога становятся сессиями</summary>
+<p align="center"><img src="docs/sessions-from-logs.png" alt="Строки логов TeamSpeak и Mumble, сессии из них, четыре особых случая, метрики" width="100%"></p>
+</details>
 
 <a id="ru-demo"></a>
 ## 👀 Посмотреть демо
@@ -271,6 +300,8 @@ curl -s http://127.0.0.1:9883/metrics | grep voip_up
 ```
 
 `voip_up 1` значит, что логи читаются.
+
+<p align="center"><img src="docs/terminal-exporter.svg" alt="Анимированный терминал: запуск через docker compose, лог экспортера, метрики обоих серверов и одного пользователя, healthy" width="90%"><br><sub>Данные из демо, вымышленные. Статичный кадр: <a href="docs/terminal-exporter.png">terminal-exporter.png</a></sub></p>
 
 Только TeamSpeak или только Mumble? Уберите второй из `compose.yaml`: одну строку в `command` и одну в `volumes`. Два сервера одного вида? Добавьте его папку в `volumes` и ещё одну строку в `command` с другим именем: `--ts=games=/ts-games`.
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="111" height="20" viewBox="0 0 111 20" role="img" aria-label="TeamSpeak 6 and Mumble">
+  <title>TeamSpeak 6 and Mumble</title>
+  <rect width="22" height="20" fill="#231b4a"/>
+  <rect x="22" width="89" height="20" fill="#2580C3"/>
+  <path d="M5 12 V10 A6 6 0 0 1 17 10 V12" fill="none" stroke="#ffffff" stroke-width="1.6"/><rect x="3.6" y="10.5" width="3.4" height="5.4" rx="1.4" fill="#ffffff"/><rect x="15" y="10.5" width="3.4" height="5.4" rx="1.4" fill="#ffb84d"/>
+  <text x="66.5" y="14" font-family="DejaVu Sans, Verdana, Noto Sans, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle" textLength="75" lengthAdjust="spacingAndGlyphs">TS6 · Mumble</text>
+</svg>
