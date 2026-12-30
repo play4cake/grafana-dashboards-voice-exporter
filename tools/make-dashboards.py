@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Builds dashboards/voice-exporter-{en,ru}.json. Edit this file, not the JSON.
+"""EN: Builds dashboards/voice-exporter-{en,ru}.json. Edit this file, not the JSON.
 
-  python3 tools/make-dashboards.py           write the files
-  python3 tools/make-dashboards.py --check   only compare, for CI
+     python3 tools/make-dashboards.py           write the files
+     python3 tools/make-dashboards.py --check   only compare, for CI
+RU: Собирает dashboards/voice-exporter-{en,ru}.json. Правьте этот файл, а не JSON.
+
+     python3 tools/make-dashboards.py           записать файлы
+     python3 tools/make-dashboards.py --check   только сравнить, для CI
 """
 import itertools
 import json
@@ -68,7 +72,7 @@ def build(lang):
     source_steps = [{"color": RED, "value": None}, {"color": GREEN, "value": 1}]
     no_data = t("no data", "нет данных")
 
-    # ---- all servers
+    # ---- all servers · все серверы
     y = 0
     row(t("All servers", "Все серверы"), y)
     y += 1
@@ -81,7 +85,7 @@ def build(lang):
            "tooltip": {"mode": "multi", "sort": "desc"}})
     y += 7
 
-    # ---- one server
+    # ---- one server · один сервер
     row("$server", y)
     y += 1
     stat(t("Online now", "Онлайн сейчас"), f"voip_users_online{S}", 0, y, 3, steps=online_steps)

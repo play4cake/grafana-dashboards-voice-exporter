@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""python3 -m unittest discover -s tests"""
+"""EN: Run: python3 -m unittest discover -s tests
+RU: Запуск: python3 -m unittest discover -s tests
+"""
 import importlib.util
 import os
 import pathlib
@@ -106,12 +108,16 @@ class Case(unittest.TestCase):
         exporter = vx.Exporter([vx.TeamSpeak("ts", self.dir)], self.dir + "/state.json")
         key = 'voip_user_session_seconds_total{server="ts",user="Carol"}'
         before = int(self.metrics(exporter=exporter)[key])
-        os.rename(self.dir, self.dir + ".gone")            # the logs are not readable for a moment
+        # EN: the logs are not readable for a moment
+        # RU: журналы на время недоступны для чтения
+        os.rename(self.dir, self.dir + ".gone")
         broken = self.metrics(exporter=exporter)
         os.rename(self.dir + ".gone", self.dir)
         self.assertEqual(broken['voip_up{server="ts"}'], "0")
         self.assertGreaterEqual(int(broken[key]), before)
-        self.log("12_00_00", ts_line("12:00:00", "connected", "Dave", 3))     # restart without "disconnected"
+        # EN: restart without "disconnected"
+        # RU: перезапуск без "disconnected"
+        self.log("12_00_00", ts_line("12:00:00", "connected", "Dave", 3))
         after = self.metrics(exporter=exporter)
         self.assertGreaterEqual(int(after[key]), before)
         self.assertEqual(after['voip_user_online{server="ts",user="Carol"}'], "0")
@@ -135,7 +141,7 @@ class Case(unittest.TestCase):
             p = subprocess.Popen([sys.executable, "-u", str(ROOT / "voice-exporter.py"), "--ts", "ts=" + tmp, "--state", tmp + "/state.json",
                                   "--listen", "127.0.0.1", "--port", "0"], stdout=subprocess.PIPE, text=True)
             self.addCleanup(p.kill)
-            self.assertIn("/metrics", p.stdout.readline())     # started
+            self.assertIn("/metrics", p.stdout.readline())     # started · запустился
             p.terminate()
             self.assertEqual(p.wait(timeout=5), 0)
             p.stdout.close()
