@@ -1,7 +1,11 @@
-# The exporter for your servers.
-#   cp .env.example .env && nano .env
-#   docker compose up -d --build
-#   curl -s http://127.0.0.1:9883/metrics | grep voip_up
+# EN: The exporter for your servers.
+#     cp .env.example .env && nano .env
+#     docker compose up -d --build
+#     curl -s http://127.0.0.1:9883/metrics | grep voip_up
+# RU: Экспортёр для ваших серверов.
+#     cp .env.example .env && nano .env
+#     docker compose up -d --build
+#     curl -s http://127.0.0.1:9883/metrics | grep voip_up
 
 services:
   voice-exporter:
@@ -9,15 +13,18 @@ services:
     image: voice-exporter
     container_name: voice-exporter
     restart: unless-stopped
-    # Logs of TeamSpeak and Mumble are usually closed for other users. The container is root inside,
-    # but the only right it has is to read files. The folders are mounted read-only.
+    # EN: Logs of TeamSpeak and Mumble are usually closed for other users. The container is root inside,
+    #   but the only right it has is to read files. The folders are mounted read-only.
+    # RU: Журналы TeamSpeak и Mumble обычно закрыты для других пользователей. Внутри контейнера root,
+    #   но единственное его право - читать файлы. Папки подключены только для чтения.
     user: "0:0"
     read_only: true
     cap_drop: [ALL]
     cap_add: [DAC_READ_SEARCH]
     security_opt: ["no-new-privileges:true"]
     command:
-      # name on the dashboard = path in the container. No TeamSpeak or no Mumble? Remove its line here and in volumes.
+      # EN: name on the dashboard = path in the container. No TeamSpeak or no Mumble? Remove its line here and in volumes.
+      # RU: имя на дашборде = путь в контейнере. Нет TeamSpeak или Mumble? Уберите его строку здесь и в volumes.
       - --ts=teamspeak=/ts-logs
       - --mumble=mumble=/mumble/mumble-server.sqlite
     volumes:
@@ -27,7 +34,8 @@ services:
     ports:
       - "${LISTEN_IP:-127.0.0.1}:9883:9883"
     healthcheck:
-      # healthy = at least one server can be read
+      # EN: healthy = at least one server can be read
+      # RU: healthy = читается хотя бы один сервер
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9883/metrics | grep -q '^voip_up{.*} 1'"]
       interval: 30s
       timeout: 5s
@@ -38,5 +46,6 @@ services:
       options: { max-size: "2m", max-file: "3" }
 
 volumes:
-  # finished sessions: don't delete it, or the history starts again
+  # EN: finished sessions: don't delete it, or the history starts again
+  # RU: завершённые сессии: не удаляйте, иначе история начнётся заново
   state:

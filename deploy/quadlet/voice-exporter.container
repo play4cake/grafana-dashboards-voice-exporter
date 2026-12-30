@@ -1,8 +1,13 @@
-# voice-exporter for Podman (Quadlet, rootful). Install:
-#   podman build -t localhost/voice-exporter .
-#   nano deploy/quadlet/voice-exporter.container          # your paths in Volume=
-#   install -m 644 deploy/quadlet/voice-exporter.container /etc/containers/systemd/
-#   systemctl daemon-reload && systemctl start voice-exporter
+# EN: voice-exporter for Podman (Quadlet, rootful). Install:
+#     podman build -t localhost/voice-exporter .
+#     nano deploy/quadlet/voice-exporter.container          # your paths in Volume=
+#     install -m 644 deploy/quadlet/voice-exporter.container /etc/containers/systemd/
+#     systemctl daemon-reload && systemctl start voice-exporter
+# RU: voice-exporter для Podman (Quadlet, от root). Установка:
+#     podman build -t localhost/voice-exporter .
+#     nano deploy/quadlet/voice-exporter.container          # ваши пути в Volume=
+#     install -m 644 deploy/quadlet/voice-exporter.container /etc/containers/systemd/
+#     systemctl daemon-reload && systemctl start voice-exporter
 [Unit]
 Description=voice-exporter: TeamSpeak and Mumble statistics for Prometheus
 
@@ -10,18 +15,21 @@ Description=voice-exporter: TeamSpeak and Mumble statistics for Prometheus
 ContainerName=voice-exporter
 Image=localhost/voice-exporter:latest
 Pull=never
-# root inside, but the only right is to read files
+# EN: root inside, but the only right is to read files
+# RU: внутри root, но единственное его право - читать файлы
 User=0:0
 DropCapability=ALL
 AddCapability=CAP_DAC_READ_SEARCH
 NoNewPrivileges=true
 ReadOnly=true
-# SELinux: read the folders of other containers without changing their labels
+# EN: SELinux: read the folders of other containers without changing their labels
+# RU: SELinux: читать папки других контейнеров, не меняя их метки
 SecurityLabelDisable=true
 Volume=/opt/teamspeak/logs:/ts-logs:ro
 Volume=/opt/mumble:/mumble:ro
 Volume=voice-exporter-state:/state
-# no TeamSpeak or no Mumble? Remove its part here and its Volume
+# EN: no TeamSpeak or no Mumble? Remove its part here and its Volume
+# RU: нет TeamSpeak или Mumble? Уберите его часть здесь и его Volume
 Exec=--ts teamspeak=/ts-logs --mumble mumble=/mumble/mumble-server.sqlite
 PublishPort=127.0.0.1:9883:9883
 HealthCmd=wget -qO- http://127.0.0.1:9883/metrics | grep -q '^voip_up{.*} 1' || exit 1

@@ -1,4 +1,5 @@
-# Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+# EN: Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+# RU: Правила алертов, необязательные. Положите файл рядом с prometheus.yml и добавьте его в rule_files.
 groups:
   - name: voice-exporter
     rules:

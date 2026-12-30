@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Invents a week of two TeamSpeak servers and a Mumble server: logs for the exporter and history for Prometheus.
+"""EN: Invents a week of two TeamSpeak servers and a Mumble server: logs for the exporter and history for Prometheus.
 
-All nicknames and addresses are made up. Usage: make-demo.py OUTPUT_DIR
+   All nicknames and addresses are made up. Usage: make-demo.py OUTPUT_DIR
+RU: Придумывает неделю двух серверов TeamSpeak и сервера Mumble: журналы для экспортёра и историю для Prometheus.
+
+   Все ники и адреса придуманы. Запуск: make-demo.py ПАПКА
 """
 import importlib.util
 import pathlib
@@ -29,7 +32,9 @@ begin = now - DAYS * 86400
 
 
 def events_of(users):
-    """Evening people: 0-2 sessions a day, some of them are in voice right now."""
+    """EN: Evening people: 0-2 sessions a day, some of them are in voice right now.
+    RU: Вечерние люди: 0-2 сессии в день, некоторые сейчас в голосе.
+    """
     out = []
     for uid, nick in enumerate(users, 2):
         love = rnd.uniform(0.35, 0.95)
@@ -51,7 +56,9 @@ def stamp(t):
 
 
 class Replay(vx.Source):
-    """The same session logic as in the exporter, but only with events before the moment we replay."""
+    """EN: The same session logic as in the exporter, but only with events before the moment we replay.
+    RU: Та же логика сессий, что в экспортёре, но только с событиями до момента, который воспроизводится.
+    """
 
     def __init__(self, server, events):
         super().__init__(server)
@@ -88,7 +95,8 @@ for server, crew in CREW.items():
                 f.write(f"{stamp(t)}.000000|INFO    |VirtualServer |1  |client {kind.replace('start', 'connected').replace('end', 'disconnected')} "
                         f"'{nick}'(id:{uid}) {tail}\n")
 
-# history: ask the exporter what it would show at every step
+# EN: history: ask the exporter what it would show at every step
+# RU: история: спрашиваем у экспортёра, что он показал бы на каждом шаге
 real_time = time.time
 history = {}
 with tempfile.TemporaryDirectory() as tmp:
