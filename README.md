@@ -80,7 +80,7 @@ cd grafana-dashboards-voice-exporter
 docker compose -f demo/compose.yaml up -d --build
 ```
 
-Open <http://localhost:3000>. Is the port busy? Put `DEMO_PORT=3001` before the command. Remove everything: `docker compose -f demo/compose.yaml down -v`.
+Open <http://localhost:3000>. The English dashboard opens first, the Russian one is under **Dashboards**. Is the port busy? Put `DEMO_PORT=3001` before the command. Remove everything: `docker compose -f demo/compose.yaml down -v`.
 
 <a id="en-what-you-need"></a>
 ## 📦 What you need
@@ -94,10 +94,12 @@ Open <http://localhost:3000>. Is the port busy? Put `DEMO_PORT=3001` before the 
 
 ```sh
 cp .env.example .env
-nano .env                          # paths to your servers
+nano .env
 docker compose up -d --build
 curl -s http://127.0.0.1:9883/metrics | grep voip_up
 ```
+
+In `.env` set the paths to your servers: `TS_LOGS` is the TeamSpeak log folder, `MUMBLE_DIR` is the folder with `mumble-server.sqlite`.
 
 `voip_up 1` means the logs are readable.
 
@@ -114,10 +116,21 @@ The steps are at the top of [voice-exporter.container](deploy/quadlet/voice-expo
 <details>
 <summary>🦭 Podman compose</summary>
 
-The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first. The image is built by `podman build`, so the build does not depend on the provider:
+The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first:
 
 ```sh
-systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+systemctl enable --now podman.socket
+```
+
+With rootless Podman use this command instead:
+
+```sh
+systemctl --user enable --now podman.socket
+```
+
+Then build and start. The image is built by `podman build`, so the build does not depend on the provider:
+
+```sh
 cp .env.example .env
 nano .env
 podman build -t voice-exporter .
@@ -141,8 +154,10 @@ docker run -d --name voice-exporter --restart unless-stopped \
   --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 30s \
   --log-opt max-size=2m --log-opt max-file=3 \
   voice-exporter --ts=teamspeak=/ts-logs --mumble=mumble=/mumble/mumble-server.sqlite
-docker inspect -f '{{.State.Health.Status}}' voice-exporter      # healthy
+docker inspect -f '{{.State.Health.Status}}' voice-exporter
 ```
+
+The last command prints `healthy` when the exporter can read at least one server.
 
 Only TeamSpeak or only Mumble? Drop the other `-v` and its `--ts` / `--mumble` argument.
 </details>
@@ -280,7 +295,7 @@ cd grafana-dashboards-voice-exporter
 docker compose -f demo/compose.yaml up -d --build
 ```
 
-Откройте <http://localhost:3000>, русский дашборд лежит в разделе **Dashboards**. Порт занят? Поставьте перед командой `DEMO_PORT=3001`. Удалить всё: `docker compose -f demo/compose.yaml down -v`.
+Откройте <http://localhost:3000>. Сначала откроется английский дашборд, русский лежит в разделе **Dashboards**. Порт занят? Поставьте перед командой `DEMO_PORT=3001`. Удалить всё: `docker compose -f demo/compose.yaml down -v`.
 
 <a id="ru-what-you-need"></a>
 ## 📦 Что нужно
@@ -294,10 +309,12 @@ docker compose -f demo/compose.yaml up -d --build
 
 ```sh
 cp .env.example .env
-nano .env                          # пути к вашим серверам
+nano .env
 docker compose up -d --build
 curl -s http://127.0.0.1:9883/metrics | grep voip_up
 ```
+
+В `.env` укажите пути к вашим серверам: `TS_LOGS` для папки логов TeamSpeak, `MUMBLE_DIR` для папки с `mumble-server.sqlite`.
 
 `voip_up 1` значит, что логи читаются.
 
@@ -314,10 +331,21 @@ curl -s http://127.0.0.1:9883/metrics | grep voip_up
 <details>
 <summary>🦭 Podman compose</summary>
 
-Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose — какой установлен. Для docker-compose сначала включите сокет Podman. Образ собирает `podman build`, поэтому сборка не зависит от провайдера:
+Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose, смотря что установлено. Для docker-compose сначала включите сокет Podman:
 
 ```sh
-systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+systemctl enable --now podman.socket
+```
+
+Если Podman запущен без root, вместо этого нужна такая команда:
+
+```sh
+systemctl --user enable --now podman.socket
+```
+
+Потом соберите и запустите. Образ собирает `podman build`, поэтому сборка не зависит от провайдера:
+
+```sh
 cp .env.example .env
 nano .env
 podman build -t voice-exporter .
@@ -341,8 +369,10 @@ docker run -d --name voice-exporter --restart unless-stopped \
   --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 30s \
   --log-opt max-size=2m --log-opt max-file=3 \
   voice-exporter --ts=teamspeak=/ts-logs --mumble=mumble=/mumble/mumble-server.sqlite
-docker inspect -f '{{.State.Health.Status}}' voice-exporter      # healthy
+docker inspect -f '{{.State.Health.Status}}' voice-exporter
 ```
+
+Последняя команда печатает `healthy`, когда экспортер может прочитать хотя бы один сервер.
 
 Только TeamSpeak или только Mumble? Уберите лишний `-v` и его аргумент `--ts` / `--mumble`.
 </details>
@@ -381,7 +411,7 @@ python3 voice-exporter.py --listen 127.0.0.1 --state ./state.json --ts teamspeak
 
 Скопируйте задание из [scrape.yml](deploy/prometheus/scrape.yml) в `prometheus.yml` и перечитайте конфиг Prometheus.
 
-Prometheus в Docker? Тогда `127.0.0.1` для него — это он сам. Подключите экспортер к его сети и укажите цель `voice-exporter:9883`. Для этого создайте `compose.override.yaml` и впишите имя своей сети вместо `monitoring`:
+Prometheus в Docker? Тогда `127.0.0.1` для него означает сам контейнер Prometheus. Подключите экспортер к его сети и укажите цель `voice-exporter:9883`. Для этого создайте `compose.override.yaml` и впишите имя своей сети вместо `monitoring`:
 
 ```yaml
 services:
@@ -414,7 +444,7 @@ Grafana → **Dashboards** → **New** → **Import** → загрузите [vo
 - 🚫 **`voip_up 0`.** Неверный путь, пустая папка или нет доступа. Причина видна в `docker logs voice-exporter`.
 - 📭 **Дашборд пустой.** Откройте в Prometheus **Status → Target health**: цель должна быть `UP`.
 - 🕰️ **Шкала времени короткая.** Она начинается с момента, когда Prometheus стал собирать метрики. Итоги считаются по всему, что ещё осталось в логах.
-- 👥 **`Ник [5]`.** У двух пользователей одинаковый ник, поэтому экспортер добавляет номер.
+- 👥 **`Ник [5]`.** У двух пользователей одинаковый ник, поэтому экспортер добавляет id.
 - 👤 **Кто-то онлайн вечно.** Голосовой сервер упал и не записал выход. Это пройдёт после следующего запуска сервера, но в итогах это время останется.
 
 Проверено с TeamSpeak 6, Mumble 1.5, Prometheus 3.17 и Grafana 13.2. С TeamSpeak 3 не проверялось.
