@@ -4,12 +4,14 @@ import importlib.util
 import os
 import pathlib
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
 
 sys.dont_write_bytecode = True
-spec = importlib.util.spec_from_file_location("voice_exporter", pathlib.Path(__file__).resolve().parent.parent / "voice-exporter.py")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("voice_exporter", ROOT / "voice-exporter.py")
 vx = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vx)
 
@@ -127,6 +129,16 @@ class Case(unittest.TestCase):
     def test_no_logs(self):
         m = self.metrics(vx.TeamSpeak("ts", self.dir + "/nothing"), vx.Mumble("mb", self.dir + "/nothing.sqlite"))
         self.assertEqual((m['voip_up{server="ts"}'], m['voip_up{server="mb"}']), ("0", "0"))
+
+    def test_stops_on_sigterm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = subprocess.Popen([sys.executable, "-u", str(ROOT / "voice-exporter.py"), "--ts", "ts=" + tmp, "--state", tmp + "/state.json",
+                                  "--listen", "127.0.0.1", "--port", "0"], stdout=subprocess.PIPE, text=True)
+            self.addCleanup(p.kill)
+            self.assertIn("/metrics", p.stdout.readline())     # started
+            p.terminate()
+            self.assertEqual(p.wait(timeout=5), 0)
+            p.stdout.close()
 
 
 if __name__ == "__main__":
