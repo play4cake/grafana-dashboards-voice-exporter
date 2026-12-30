@@ -31,7 +31,7 @@ Run:
   voice-exporter.py --state /state/state.json --ts teamspeak=/ts-logs --mumble mumble=/mumble/mumble-server.sqlite
   voice-exporter.py --once ...                     print the metrics and exit
 """
-import argparse, calendar, http.server, json, os, re, sqlite3, sys, threading, time
+import argparse, calendar, http.server, json, os, re, signal, sqlite3, sys, threading, time
 
 BUCKETS = [60, 300, 900, 1800, 3600, 7200, 14400, 28800]
 TS_LINE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\.\d+\|\w+\s*\|VirtualServer(?:Base)?\s*\|\s*\d+\s*\|"
@@ -311,6 +311,8 @@ def main():
     if a.once:
         sys.stdout.write(ex.collect().decode())
         return
+    # In a container this process is PID 1, and PID 1 ignores SIGTERM without a handler: every stop took 10 s
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     ex.body = ex.collect()
     threading.Thread(target=ex.loop, args=(a.every,), daemon=True).start()
 
